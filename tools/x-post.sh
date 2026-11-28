@@ -21,8 +21,11 @@ if [ -n "$MEDIA" ]; then
     gif)      KIND=(--category tweet_gif --media-type image/gif);;
     *)        KIND=(--category amplify_video --media-type video/mp4);;
   esac
-  MID="$("${X[@]}" media upload "${KIND[@]}" "$MEDIA" | grep -o '"id": *"[0-9]*"' | head -1 | grep -o '[0-9]*' || true)"
-  [ -n "$MID" ] || { echo "media upload failed: $MEDIA" >&2; exit 1; }
+  # Keep xurl's output: the error log is the only record of why an upload failed (LAC-9140).
+  RC=0
+  UP="$("${X[@]}" media upload "${KIND[@]}" "$MEDIA" 2>&1)" || RC=$?
+  MID="$(printf '%s' "$UP" | grep -o '"id": *"[0-9]*"' | head -1 | grep -o '[0-9]*' || true)"
+  if [ "$RC" -ne 0 ] || [ -z "$MID" ]; then echo "media upload failed: $MEDIA (exit $RC): $UP" >&2; exit 1; fi
   if [ "${KIND[1]}" != tweet_image ]; then
     ok=""
     for _ in $(seq 1 45); do
