@@ -21,8 +21,11 @@ if [ -n "$MEDIA" ]; then
     gif)      KIND=(--category tweet_gif --media-type image/gif);;
     *)        KIND=(--category amplify_video --media-type video/mp4);;
   esac
-  MID="$("${X[@]}" media upload "${KIND[@]}" "$MEDIA" | grep -o '"id": *"[0-9]*"' | head -1 | grep -o '[0-9]*' || true)"
-  [ -n "$MID" ] || { echo "media upload failed: $MEDIA" >&2; exit 1; }
+  # Keep xurl's output: the error log is the only record of why an upload failed (LAC-9140).
+  RC=0
+  UP="$("${X[@]}" media upload "${KIND[@]}" "$MEDIA" 2>&1)" || RC=$?
+  MID="$(printf '%s' "$UP" | grep -o '"id": *"[0-9]*"' | head -1 | grep -o '[0-9]*' || true)"
+  if [ "$RC" -ne 0 ] || [ -z "$MID" ]; then echo "media upload failed: $MEDIA (exit $RC): $UP" >&2; exit 1; fi
   if [ "${KIND[1]}" != tweet_image ]; then
     ok=""
     for _ in $(seq 1 45); do
@@ -42,9 +45,11 @@ if os.environ["COMMUNITY"]: b["community_id"]=os.environ["COMMUNITY"]
 if os.environ["QUOTE"]: b["quote_tweet_id"]=os.environ["QUOTE"]
 if os.environ["REPLY"]: b["reply"]={"in_reply_to_tweet_id":os.environ["REPLY"]}
 print(json.dumps(b))')"
-OUT="$("${X[@]}" -X POST /2/tweets -d "$BODY" 2>&1)"
-ID="$(printf '%s' "$OUT" | grep -o '"id": *"[0-9]*"' | head -1 | grep -o '[0-9]*')"
-if [ -z "$ID" ]; then echo "$OUT" >&2; exit 1; fi
+# `|| ...` on both: under set -e a failing xurl or an id-less reply exited here silently, so the error log stayed empty (LAC-9133).
+RC=0
+OUT="$("${X[@]}" -X POST /2/tweets -d "$BODY" 2>&1)" || RC=$?
+ID="$(printf '%s' "$OUT" | grep -o '"id": *"[0-9]*"' | head -1 | grep -o '[0-9]*' || true)"
+if [ "$RC" -ne 0 ] || [ -z "$ID" ]; then echo "xurl post failed (exit $RC): $OUT" >&2; exit 1; fi
 URL="https://x.com/$USER_/status/$ID"
 mkdir -p "$HOME/.paperclip/logs"
 printf '%s %s %s | %s%s\n' "$(date '+%F %T')" "$USER_" "$URL" "$TEXT" "${COMMUNITY:+ [community $COMMUNITY]}${QUOTE:+ [quote $QUOTE]}" >> "$HOME/.paperclip/logs/x-posts.log"
