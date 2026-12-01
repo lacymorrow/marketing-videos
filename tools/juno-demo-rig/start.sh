@@ -7,7 +7,7 @@ pgrep -f "^bash rails.sh" >/dev/null && { echo "rails already running"; exit 1; 
 mkdir ~/.cache/juno-demo-rig/start.lock 2>/dev/null || { echo "another start is in progress"; exit 1; }; trap "rmdir ~/.cache/juno-demo-rig/start.lock 2>/dev/null" EXIT
 locked(){ osascript -l JavaScript "$(dirname "${BASH_SOURCE[0]}")/winlist.js" 2>/dev/null | awk -F' [|] ' '$1=="loginwindow" && $5 ~ /^L20[0-9][0-9]$/ {f=1} END {exit !f}'; }   # the lock screen is loginwindow's full-screen window at layer 2000+
 locked && { echo "the screen is locked; unlock it (and set Lock Screen > Require password to Never), then start again."; exit 1; }
-CMD="cd $PWD && MAXD=${MAXD:-2} GATE=${GATE:-60} MODEL=${MODEL:-sonnet} bash rails.sh $* 2>&1 | tee -a ~/.cache/juno-demo-rig/rails.out"
+CMD="cd $PWD && MAXD=${MAXD:-2} GATE=${GATE:-60} MODEL=${MODEL:-sonnet} bash rails.sh $* 2>&1 | tee -a ~/.cache/juno-demo-rig/rails.out; exit 0"   # exit so the window closes: one window per run piled up 16 deep by 2026-12-01
 osascript -e "with timeout of 120 seconds
 tell application \"Terminal\"
   do script \"$CMD\"
