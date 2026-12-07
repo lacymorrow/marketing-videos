@@ -13,6 +13,9 @@
 #      (LAC-8017, Lacy 2026-11-13). The @HH suffix is part of the dedupe key.
 #   2. A line more than STALE_DAYS old is recorded STALE and skipped, so a stall never dumps a backlog in one tick
 #      (10 posts sat unsent 2026-10-31 to 11-03 because the sweep line was never enabled).
+#   2b. Postiz runs on library, which goes dark (LAC-10062). Before the first due postiz-* row, one probe of
+#      $POSTIZ_API_URL/public/v1/integrations. On 5xx or timeout every postiz-* row is left unrecorded (no FAIL, no
+#      ticket, no DM) and the log digest gets one line. They retry each tick until rule 2 drops them.
 #   3. Every outcome is one row in ~/.paperclip/logs/post-queue.done (key = date|account|media|community).
 #      A failure also goes to post-queue.err and files ONE Paperclip issue for the Marketing Lead. Nothing retries by itself.
 #   4. One Slack DM to Lacy per run (digest), not one per post.
@@ -46,6 +49,16 @@ ticket(){ # ticket <title> <description>; dedupes on a recent open title server-
   "$TASK" create --company LAC --assign "Marketing Lead" --priority high --title "$1" --description "$2" >>"$L/post-queue.tickets.log" 2>&1 || true
 }
 
+# postiz_up: "" = not probed yet this run, 1 = reachable, 0 = 5xx/timeout. A 4xx is "up": a bad key should fail loudly.
+postiz_up=""; postiz_code=""; deferred=0
+postiz_probe(){
+  local u="${POSTIZ_API_URL:-https://postiz.buildandserve.com/api}" k
+  k="$(cat "$HOME/.config/postiz/api-key" 2>/dev/null)"
+  postiz_code="$(curl -s -o /dev/null -w '%{http_code}' -m 15 -H "Authorization: $k" "$u/public/v1/integrations" 2>/dev/null)"
+  postiz_code="${postiz_code:-000}"
+  if [ "$postiz_code" != 000 ] && [ "$postiz_code" -lt 500 ] 2>/dev/null; then postiz_up=1; else postiz_up=0; fi
+}
+
 digest=""; fails=0
 while IFS=$'\t' read -r day acct media comm text; do
   [ -n "$day" ] && [ -n "$acct" ] && [ -n "$text" ] || continue
@@ -66,6 +79,13 @@ while IFS=$'\t' read -r day acct media comm text; do
     printf '%s\t%s\tSTALE\n' "$(date '+%F %T')" "$key" >> "$DONE"
     digest+=$'\n'"Skipped as stale (over $STALE_DAYS day old): [$key]"
     continue
+  fi
+  if [[ "$acct" == postiz-* ]]; then
+    [ -n "$postiz_up" ] || postiz_probe
+    if [ "$postiz_up" = 0 ]; then
+      [ -n "$DRY" ] && echo "dry-run: postiz down (HTTP $postiz_code), defer [$key]"
+      deferred=$((deferred+1)); continue
+    fi
   fi
   if [ -n "$DRY" ]; then echo "dry-run: would post [$key] $text"; continue; fi
   if [[ "$acct" == postiz-* ]]; then  # postiz-<channel>: LinkedIn, YouTube, Facebook via tools/postiz-post.sh
@@ -102,6 +122,7 @@ $out
 Fix the cause (auth, media, text length), then post it by hand with tools/x-post.sh, then add a row to ~/.paperclip/logs/post-queue.done so the queue agrees. Log the URL on this issue. Runbook: tools/post-queue.sh header."
   fi
 done < "$Q"
+[ "$deferred" -gt 0 ] && digest+=$'\n'"Postiz down (HTTP $postiz_code): deferred $deferred postiz row(s), retrying next tick."
 # A DM to Lacy must name something only Lacy can do (LAC-6446). Skip lines are context, not news: log the digest always,
 # DM only when it carries a posted URL or a FAILED line.
 if [ -n "$digest" ]; then
