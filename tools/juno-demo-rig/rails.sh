@@ -25,7 +25,7 @@ hide_others(){ osascript -e 'tell application "System Events" to tell process "j
   pgrep -xq "System Information" && { osascript -e 'quit app "System Information"' >/dev/null 2>&1; log "closed About This Mac"; }; }
 unhide(){ pkill -INT -f "avfoundation" 2>/dev/null; while read -r p; do [ -n "$p" ] && osascript -e "tell application \"System Events\" to set visible of process \"$p\" to true" >/dev/null 2>&1; done < $RUN/hidden 2>/dev/null; : > $RUN/hidden; }
 cleanup_apps(){ for a in Spotify Music; do pgrep -xq "$a" && osascript -e "tell application \"$a\" to pause" >/dev/null 2>&1; done
-  for a in Calculator Spotify Music Chess TextEdit "System Settings"; do grep -qx "$a" $RUN/pre_apps 2>/dev/null && continue; pgrep -xq "$a" && { osascript -e "tell application \"$a\" to quit" >/dev/null 2>&1; log "quit $a (demo launched it)"; }; done
+  for a in Calculator Spotify Music Chess TextEdit "System Settings" Reminders Numbers; do grep -qx "$a" $RUN/pre_apps 2>/dev/null && continue; pgrep -xq "$a" && { osascript -e "tell application \"$a\" to quit" >/dev/null 2>&1; log "quit $a (demo launched it)"; }; done
   # the dark-mode scene changes appearance; graphite records in light mode with the default accent, so put it back
   osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to false' >/dev/null 2>&1; defaults delete -g AppleAccentColor >/dev/null 2>&1; return 0; }
 # a system banner stays in frame for the whole take; close it through its accessibility action (tools/dismiss-banners.applescript)
@@ -36,11 +36,14 @@ screen_check(){ local bad=""; osascript -l JavaScript "$DIR/winlist.js" | awk -F
   [ -n "$FW" ] && log "finder windows: $(echo "$FW" | tr '\n' ' ')"
   local f; for f in $FW; do case "$f" in /Users/lacy/Desktop/@/|/Users/lacy/Desktop/@/*) ;; *) bad="Finder shows $f";; esac; done
   echo "$bad"; }
-run_scene(){ local NAME=$1 BRIEF=$2; case "$NAME" in voice-road-trip) local REC_T=600 DIR_T=570; ALLOWED="$ALLOWED TextEdit ";; esac; local ST="$OUT/states-$NAME"; mkdir -p "$ST"; rm -f $RUN/abort $RUN/ended; mark; local L0=$(wc -l < $LOG); wc -l < "$(jlog)" > $RUN/n0   # the wait tool reads Juno's log from here, so earlier scenes never bleed in
+run_scene(){ local NAME=$1 BRIEF=$2; case "$NAME" in voice-road-trip) local REC_T=600 DIR_T=570; ALLOWED="$ALLOWED TextEdit ";;
+    ad-reminders) ALLOWED="$ALLOWED Reminders ";; ad-sheet) local REC_T=480 DIR_T=450; ALLOWED="$ALLOWED Numbers ";;
+    ad-shop) local REC_T=600 DIR_T=570; ALLOWED="$ALLOWED Google Chrome Chromium Safari ";; esac; local ST="$OUT/states-$NAME"; mkdir -p "$ST"; rm -f $RUN/abort $RUN/ended; mark; local L0=$(wc -l < $LOG); wc -l < "$(jlog)" > $RUN/n0   # the wait tool reads Juno's log from here, so earlier scenes never bleed in
   local TAKE="$OUT/juno-$NAME-$(date +%Y%m%d-%H%M).mov"; apps > $RUN/pre_apps
   osascript -e 'tell application "System Events" to tell process "BluetoothUIServer" to click button "Cancel" of window 1' >/dev/null 2>&1; allow_tcc
   # Finder in column view shows the parent folder's real names next to the staged folder; list view shows only the folder
   if [ "$(defaults read com.apple.finder FXPreferredViewStyle 2>/dev/null)" != Nlsv ]; then defaults write com.apple.finder FXPreferredViewStyle -string Nlsv; killall Finder 2>/dev/null; sleep 3; log "Finder default view set to list"; fi
+  pkill -x ContinuityCaptureOnboardingUI 2>/dev/null   # the "Use iPhone as a Webcam" sheet sits above every window (layer 200) and belongs to no app hide_others can hide
   dismiss_banners
   ( XY=$(trayxy); hide_others; traymenu "New Chat"; sleep 1.2
     pane_open || { pillclick; sleep 2; }; cliclick m:$(( $(ptw)/2 )),400; mark; traymenu "Center Floating Bar"; sleep 1.5; pane_open || { pillclick; sleep 1.5; }

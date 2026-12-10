@@ -11,6 +11,7 @@ import { LacySvgMorph } from "./templates/LacySvgMorph";
 import { CrossOverPromo } from "./templates/CrossOverPromo";
 import { JunoDemo, type CaptionCue } from "./templates/JunoDemo";
 import { JunoAd, ads, adDurationFrames, FPS as adFps } from "./templates/JunoAd";
+import { JunoCommercial, commercialFrames, FPS as filmFps } from "./templates/JunoCommercial";
 import { palettes, brands, typography } from "./lib/brand";
 import { KeepsakeGraphics } from "./channel/keepsake";
 import { ShipxGraphics } from "./channel/shipx";
@@ -434,6 +435,8 @@ export const RemotionRoot: React.FC = () => {
           <Composition id={`JunoAd-${ad.id}-9x16`} component={JunoAd} durationInFrames={adDurationFrames(ad)} fps={adFps} width={1080} height={1920} defaultProps={{ ad }} />
         </React.Fragment>
       ))}
+      {/* ─── Juno homepage film (docs/juno-commercial.json) ───────── */}
+      <Composition id="JunoCommercial-16x9" component={JunoCommercial} durationInFrames={commercialFrames} fps={filmFps} width={1920} height={1080} />
       {/* ─── Channel graphics (YouTube build videos) ─────────────── */}
       <KeepsakeGraphics />
       <ShipxGraphics />
