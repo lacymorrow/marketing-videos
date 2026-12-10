@@ -1,0 +1,205 @@
+{
+ "_note": "FIRST CUT from the four vetted clips already used in the X ads (recorded 2026-10-30 and 2026-11-25). Replace jobs with new takes when the rig can film 0.8.343. `ask` is a shortened caption; `asked_in_full` is what was said.",
+ "music": "juno-commercial/music.m4a",
+ "hookFrame": "juno-ads/clip-tidy-f0.png",
+ "icon": "juno-ads/juno-icon.png",
+ "hook": [
+  "Ask once.",
+  "Juno does it."
+ ],
+ "card": [
+  "Juno"
+ ],
+ "cta": "Free download \u00b7 junebug.ai",
+ "jobs": [
+  {
+   "id": "tidy",
+   "file": "juno-ads/clip-tidy.mp4",
+   "name": "Tidy up",
+   "ask": "This folder is a mess. Sort the screenshots and the installers.",
+   "asked_in_full": "This folder is a mess. Put the screenshots in a folder called Screenshots, and the installers in one called Installers.",
+   "bars": 3,
+   "segments": [
+    [
+     0,
+     5,
+     6.278
+    ],
+    [
+     5,
+     66,
+     37.667
+    ],
+    [
+     66,
+     73,
+     6.278
+    ],
+    [
+     180,
+     224,
+     50.222
+    ],
+    [
+     224,
+     234,
+     6.278
+    ]
+   ],
+   "camera": [
+    [
+     0,
+     0.5,
+     0.42,
+     2.2
+    ],
+    [
+     60,
+     0.5,
+     0.33,
+     1.9
+    ],
+    [
+     224,
+     0.5,
+     0.3,
+     1.6
+    ]
+   ]
+  },
+  {
+   "id": "receipts",
+   "file": "juno-ads/clip-receipts.mp4",
+   "name": "File receipts",
+   "ask": "Make a folder called Receipts and move the receipts into it.",
+   "asked_in_full": "Make a new folder called Receipts, and move Headphones receipt and Kitchen remodel quote in there.",
+   "bars": 3,
+   "segments": [
+    [
+     0,
+     4,
+     4.294
+    ],
+    [
+     4,
+     77,
+     25.767
+    ],
+    [
+     77,
+     79,
+     4.294
+    ],
+    [
+     79,
+     87,
+     21.472
+    ],
+    [
+     87,
+     93,
+     4.294
+    ]
+   ],
+   "camera": [
+    [
+     0,
+     0.5,
+     0.42,
+     2.2
+    ],
+    [
+     30,
+     0.5,
+     0.4,
+     2.0
+    ],
+    [
+     86,
+     0.5,
+     0.31,
+     1.6
+    ]
+   ]
+  },
+  {
+   "id": "road-trip",
+   "file": "juno-ads/clip-road-trip.mp4",
+   "name": "Plan a trip",
+   "ask": "Look up hotel prices for a four day drive, and save the plan.",
+   "asked_in_full": "Hi Juno, look up hotel prices online for a four day drive from Los Angeles to San Francisco, save the plan, and open it in TextEdit.",
+   "bars": 3,
+   "segments": [
+    [
+     0,
+     6,
+     3.583
+    ],
+    [
+     6,
+     22,
+     19.111
+    ],
+    [
+     48.4,
+     58.4,
+     2.867
+    ]
+   ],
+   "camera": [
+    [
+     0,
+     0.61,
+     0.73,
+     1.9
+    ],
+    [
+     48.4,
+     0.328,
+     0.292,
+     1.9,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "folder",
+   "file": "juno-ads/clip-folder.mp4",
+   "name": "Find a folder",
+   "ask": "Open the folder on my Desktop.",
+   "asked_in_full": "Hi Juno, open the folder on my Desktop whose name is just the at symbol.",
+   "bars": 3,
+   "segments": [
+    [
+     0,
+     7,
+     2.75
+    ],
+    [
+     7,
+     14,
+     9.625
+    ],
+    [
+     14,
+     21.5,
+     2.75
+    ]
+   ],
+   "camera": [
+    [
+     0,
+     0.5,
+     0.4,
+     2.2
+    ],
+    [
+     14.3,
+     0.5,
+     0.31,
+     1.7
+    ]
+   ]
+  }
+ ]
+}
