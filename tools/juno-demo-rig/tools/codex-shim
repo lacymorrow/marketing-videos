@@ -1,0 +1,11 @@
+#!/bin/bash
+# juno-demo-rig-codex-shim (LAC-10313). rails.sh puts this at ~/.local/bin/codex, which Juno looks in first, for the
+# length of one mail take. It takes away the ChatGPT account's connectors (graphite's has Gmail), web search and
+# browser control, and keeps a copy of everything Codex reports so check-mail-take.py can audit the take.
+REAL=/usr/local/bin/codex
+LOCK=(-c features.apps=false -c features.plugins=false -c features.browser_use=false -c features.computer_use=false
+  -c features.in_app_browser=false -c 'web_search="disabled"')
+case "$1" in
+  app-server|exec) "$REAL" "${LOCK[@]}" "$@" | tee -a "$HOME/.cache/juno-demo-rig/run/codex-wire.jsonl"; exit "${PIPESTATUS[0]}" ;;
+  *) exec "$REAL" "$@" ;;
+esac

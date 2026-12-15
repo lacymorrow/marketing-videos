@@ -15,6 +15,14 @@ set_mic(){ local want=$1; [ "$(mic_now)" = "$want" ] && return 0
 import json,sys; p,w=sys.argv[1:3]; d=json.load(open(p)); d.setdefault('audio',{})['input_device']=None if w=='default' else w; json.dump(d,open(p,'w'),indent=2)
 PY
   open -a Juno; sleep 12; }
+restart_juno(){ osascript -e 'quit app "Juno"' >/dev/null 2>&1; sleep 3; pkill -f "Juno.app/Contents/MacOS/juno" 2>/dev/null; pkill -f "codex.*app-server" 2>/dev/null; sleep 1; open -a Juno; sleep 12; }
+# LAC-10313 mail scenes: a fresh staged mailbox in @/Mail (dates relative to today) and Codex locked down and audited
+SHIM=$HOME/.local/bin/codex
+mail_scene(){ case "$1" in voice-subs|voice-bills|voice-waiting) return 0;; esac; return 1; }
+mail_on(){ python3 "$DIR/stage-mailbox.py" "$HOME/Desktop/@/Mail" $CACHE/mail-truth.txt >> $LOG 2>&1 || { log "could not stage the mailbox"; return 1; }
+  [ -e "$SHIM" ] && ! grep -q juno-demo-rig-codex-shim "$SHIM" && { log "$SHIM is not ours; not touching it"; return 1; }
+  mkdir -p "$HOME/.local/bin" && install -m 755 "$DIR/tools/codex-shim" "$SHIM" || return 1; : > $RUN/codex-wire.jsonl; restart_juno; }
+mail_off(){ grep -q juno-demo-rig-codex-shim "$SHIM" 2>/dev/null || return 0; rm -f "$SHIM"; restart_juno; }
 displays(){ osascript -l JavaScript -e "ObjC.import('AppKit'); \$.NSScreen.screens.count" 2>/dev/null; }
 apps(){ osascript -e 'tell application "System Events" to get name of every process whose background only is false' | tr ',' '\n' | sed 's/^ *//'; }
 hide_others(){ osascript -e 'tell application "System Events" to tell process "juno" to click (first button of window "Juno Settings" whose subrole is "AXCloseButton")' >/dev/null 2>&1
@@ -67,6 +75,11 @@ This is a $kind scene. $BRIEF"
   cleanup_apps
   if [ -f $RUN/abort ]; then log "ABORTED by human presence; take trashed"; trash "$TAKE" 2>/dev/null; return 9; fi
   if [ -n "$bad" ]; then log "REJECTED: $bad; take trashed"; trash "$TAKE" 2>/dev/null; trash "$ST/end-screen.png" 2>/dev/null; return 1; fi
+  if mail_scene "$NAME"; then
+    local opened=$(apps | grep -xE "Mail|Calendar|Safari|Google Chrome|Firefox|Arc|Brave Browser|Microsoft Edge" | grep -vxF -f $RUN/pre_apps | tr '\n' ' ')
+    cp $RUN/codex-wire.jsonl "$ST/codex-wire.jsonl" 2>/dev/null; cp $CACHE/mail-truth.txt "$ST/ground-truth.txt"; last_answer > "$ST/answer.txt"
+    python3 "$DIR/check-mail-take.py" "$ST/codex-wire.jsonl" "$HOME/Desktop/@/Mail" > "$ST/audit.txt" 2>&1 && [ -z "$opened" ] || { log "REJECTED: read outside the staged folder or opened ${opened:-nothing}; $(grep '^REJECT' "$ST/audit.txt" | head -3 | tr '\n' ' '); take trashed"; trash "$TAKE" 2>/dev/null; return 1; }
+  fi
   [ -f $RUN/ended ] || { log "REJECTED: director never ended the scene; take trashed"; trash "$TAKE" 2>/dev/null; return 1; }
   tail -n +$((L0+1)) $LOG | grep -qE "said:|cua: type-text" || { log "REJECTED: nothing was ever sent to Juno; take trashed"; trash "$TAKE" 2>/dev/null; return 1; }
   grep -qiE "fail|could not|wrong|never|aborted" $RUN/ended && { log "REJECTED by the director's own note; take trashed"; trash "$TAKE" 2>/dev/null; return 1; }
@@ -85,6 +98,7 @@ selftest(){ local miss=""
   [ -n "$miss" ] && { log "self-test: missing$miss"; [ -f $RUN/selftest-notified ] && return 1; touch $RUN/selftest-notified; notify "before I can record on $(hostname -s) I need these granted in System Settings > Privacy & Security:$miss Screen-share in (vnc://100.86.145.8) and grant them to Terminal in System Settings > Privacy & Security."; return 1; }
   log "self-test: all permissions present"; return 0; }
 ONLY=${1:-}
+trap mail_off EXIT; mail_off   # also clears a shim left by a killed run
 log "director rails; gate ${GATE}s; model $MODEL; done: $(tr '\n' ' ' < $PROG)"
 rm -f $RUN/selftest-notified; until selftest; do sleep 60; done; rm -f $RUN/selftest-notified
 while :; do
@@ -103,8 +117,9 @@ while :; do
       [ $nf -ge 3 ] && notify "I cannot see Juno's window through Accessibility. Check System Settings > Privacy & Security > Accessibility for Juno and Terminal, then quit and relaunch Juno."; sleep 20; continue;; *-*) log "bar off the main display; moving it to the main display"; mark; W=$(ptw); osascript -e "tell application \"System Events\" to tell process \"juno\" to set position of window 1 to {$(( (W-452)/2 )), 120}" >/dev/null 2>&1; cliclick m:$((W/2)),400; sleep 3; continue;; esac; : > $RUN/noframe
   case "$next" in voice-*) set_mic "BlackHole 2ch"; export SPEAK=1;; *) set_mic default; unset SPEAK;; esac
   [ -f $CACHE/announced-$(date +%F) ] || { touch $CACHE/announced-$(date +%F); notify "recording started on $(hostname -s): first scene is $next. I will only ping again if something needs you."; }
+  if mail_scene "$next"; then mail_on || { mail_off; sleep 60; continue; }; fi
   echo "$next" >> $ATT; log "scene $next, attempt $((att+1)) (idle $(idle)s)"
   run_scene "$next" "$brief"; rc=$?
-  unhide
+  unhide; mail_off
   if [ $rc -eq 0 ]; then echo "$next" >> $PROG; else log "scene $next did not pass (rc $rc); windows restored; retry after the next idle stretch"; sleep 20; fi
 done
