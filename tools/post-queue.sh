@@ -17,7 +17,8 @@
 #      $POSTIZ_API_URL/public/v1/integrations. On 5xx or timeout every postiz-* row is left unrecorded (no FAIL, no
 #      ticket, no DM) and the log digest gets one line. They retry each tick until rule 2 drops them.
 #   3. Every outcome is one row in ~/.paperclip/logs/post-queue.done (key = date|account|media|community).
-#      A failure also goes to post-queue.err and files ONE Paperclip issue for the Marketing Lead. Nothing retries by itself.
+#      A failure also goes to post-queue.err and files ONE Paperclip issue for the Marketing Lead. Nothing retries by itself,
+#      except when api.x.com does not resolve: that row is left unrecorded and retries each tick until rule 2 drops it.
 #   4. One Slack DM to Lacy per run (digest), not one per post.
 #   5. Once a day: if fewer than MIN_DAYS future days carry a post, file one Paperclip issue for the Marketing Lead
 #      to refill (at most once per REFILL_EVERY_DAYS). The queue is the calendar; an empty calendar is the defect.
@@ -102,6 +103,11 @@ while IFS=$'\t' read -r day acct media comm text; do
   [ "$comm" != "-" ] && args+=(-c "$comm")
   out="$("$T/x-post.sh" "${args[@]}" 2>&1)"; rc=$?
   url="$(printf '%s' "$out" | grep -o 'https://x.com/[^ ]*' | tail -1)"
+  fi
+  # A failed name lookup of api.x.com means nothing reached X, so a retry cannot double post (LAC-10208).
+  if [ $rc -ne 0 ] && printf '%s' "$out" | grep -q 'lookup api\.x\.com.*no such host'; then
+    echo "$(date '+%F %T') api.x.com did not resolve, retrying next tick: [$key]"
+    continue
   fi
   if [ $rc -eq 0 ] && [ -n "$url" ]; then
     printf '%s\t%s\t%s\n' "$(date '+%F %T')" "$key" "$url" >> "$DONE"
