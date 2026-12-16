@@ -116,19 +116,19 @@
 2026-12-16@13	lacybuilds	-	-	CamFetti works on Apple TV too. Every camera on the big screen, and picking one with the remote fills the TV with it. Free. camfetti.lacy.sh
 2026-12-17@10	junebug_ai	-	-	juno lives in a small bar at the edge of your screen. it grows when you reach for it, listens when you talk, and lights up while it works. junebug.ai
 2026-12-17@13	lacybuilds	-	-	What's one thing you do on your computer every week that you'd hand off if you could just say it out loud? I'm building Juno for exactly that, and I read every reply. junebug.ai
-2026-12-18@10	junebug_ai	-	-	siri can only act through hooks each app has to publish, and most never did. juno reads the screen instead, so there's nothing for an app to opt into. junebug.ai
+2026-12-18@10	junebug_ai	public/social/juno-docs/computer-use-first-task.mp4	-	siri can only act through hooks each app has to publish, and most never did. juno reads the screen instead, so there's nothing for an app to opt into. junebug.ai
 2026-12-18@10	postiz-linkedin	-	-	Prescription Finder's calls never give a name or any health details. The assistant asks one thing, whether the medication is in stock, and it stops at the first pharmacy that says yes. prescriptionfinder.app
 2026-12-18@13	lacybuilds	-	-	In Linger a ring fills while you talk, and it never shows a number. When it's full a quiet button appears, and if you both press it, profiles unlock. Charlotte waitlist, 18 and over. linger.lacy.sh
-2026-12-19@10	junebug_ai	-	-	a saturday job to try: "find every pdf invoice from q3 and email them to accounting." say it once and watch the cursor go. junebug.ai
+2026-12-19@10	junebug_ai	public/social/juno-docs/automations-create.mp4	-	a saturday job to set up once: "summarize the top five stories on hacker news", every weekday at 8. it lives under automations in advanced settings. junebug.ai
 2026-12-19@13	lacybuilds	-	-	Heard a knock? With CamFetti on Apple Watch you raise your wrist and see the front door. The iPhone fetches the picture, so the camera passwords never leave it. camfetti.lacy.sh
 2026-12-20@10	junebug_ai	-	-	the app is free and the source is on github. bring the claude pro or max plan you already pay for, or an anthropic or openai key. junebug.ai
 2026-12-20@13	lacybuilds	-	-	Some pharmacists won't discuss controlled meds over the phone. When that happens, Prescription Finder marks that pharmacy so you know to call it yourself. It doesn't guess. prescriptionfinder.app
 2026-12-21@10	junebug_ai	-	-	juno reads apps through the same accessibility controls a screen reader uses. that's why it works in apps nobody ever built an integration for. junebug.ai
 2026-12-21@10	postiz-linkedin	-	-	CamFetti covers iPhone, Apple Watch, Apple TV and Vision Pro, free on each one for as many cameras as you have. No account, and the video goes straight from the camera to your device. camfetti.lacy.sh
 2026-12-21@13	lacybuilds	-	-	I built Juno so I'd stop asking whether there's an integration for something. If it's on my screen, Juno can work in it. Free, junebug.ai
-2026-12-22@10	junebug_ai	-	-	hold a key and talk when you only want the words. your computer does the transcription and types them where your cursor is. junebug.ai
+2026-12-22@10	junebug_ai	public/social/juno-docs/dictate-into-app.mp4	-	hold a key and talk when you only want the words. your computer does the transcription and types them where your cursor is. junebug.ai
 2026-12-22@13	lacybuilds	-	-	An old camera doesn't need a company's cloud to be useful. CamFetti plays Thingino, ONVIF and RTSP cameras straight to your iPhone, no account. Free. camfetti.lacy.sh
-2026-12-23@10	junebug_ai	-	-	not ready to let it click? companion mode watches your screen and talks you through it, with no action tools loaded. junebug.ai
+2026-12-23@10	junebug_ai	public/social/juno-docs/permissions-companion-mode.mp4	-	not ready to let it click? companion mode watches your screen and talks you through it, with no action tools loaded. junebug.ai
 2026-12-23@10	postiz-linkedin	-	-	I built Prescription Finder around one chore: calling pharmacy after pharmacy to ask if they have your medication. Seeing the list of open ones near you is free. Having it make the calls is $4.99. prescriptionfinder.app
 2026-12-23@13	lacybuilds	-	-	Holiday week is a bad time to find out your pharmacy is out. Prescription Finder lists the open pharmacies near you for free, and can call up to 10 of them for $4.99. prescriptionfinder.app
 2026-12-24@10	junebug_ai	-	-	a christmas eve chore to hand off: "put the screenshots, pdfs and installers on my desktop into their own folders." junebug.ai
