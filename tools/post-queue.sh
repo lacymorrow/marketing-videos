@@ -101,6 +101,11 @@ while IFS=$'\t' read -r day acct media comm text; do
     args+=(-m "$path")
   fi
   [ "$comm" != "-" ] && args+=(-c "$comm")
+  # xurl's `post` hides the cause ("request failed"), so check the name first: nothing is sent yet (LAC-10352).
+  if ! python3 -c 'import socket; socket.getaddrinfo("api.x.com", 443)' 2>/dev/null; then
+    echo "$(date '+%F %T') api.x.com did not resolve, retrying next tick: [$key]"
+    continue
+  fi
   out="$("$T/x-post.sh" "${args[@]}" 2>&1)"; rc=$?
   url="$(printf '%s' "$out" | grep -o 'https://x.com/[^ ]*' | tail -1)"
   fi
