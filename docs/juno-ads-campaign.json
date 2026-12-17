@@ -153,6 +153,16 @@
         ]
       ]
     },
+    "waiting": {
+      "file": "juno-ads/clip-waiting.mp4",
+      "source": "public/takes/juno-voice-waiting-20261215-0044.mov (graphite), 0 s to 122 s, cropped 3200x1800 at (192,200), scaled 2560x1440; staged mailbox @/Mail, answer checked against states-voice-waiting/ground-truth.txt (4 of 4 waiting, 0 of 8 others)",
+      "spoken": "Hi Juno, read the emails in the Mail folder, inside the folder on my Desktop whose name is just the at symbol, one character. I am Sam. Who is waiting on a reply from me this month, most urgent first?",
+      "spokenAt": 0.5,
+      "resultAt": 113,
+      "segments": [[0, 8, 1], [8, 104, 16], [104, 122, 1]],
+      "poster": "juno-ads/clip-waiting-f0.png",
+      "camera": [[0, 0.5, 0.5, 2.2], [102, 0.5, 0.38, 2.2]]
+    },
     "tidy": {
       "file": "juno-ads/clip-tidy.mp4",
       "source": "public/takes/juno-voice-tidy-20261030-0911.mov (graphite), 55 s to 300 s, cropped 3520x1980 at (32,260); 74 s to 180 s cut (answer card held, second spoken line)",
@@ -359,14 +369,13 @@
     },
     {
       "id": "who-is-waiting",
-      "status": "planned",
+      "status": "ready",
       "mirrors": "OpenAI dots: run a creator business. / Grok Bot (Owen Nurminen): changed how I run my business.",
       "headline": [
         "Who is waiting",
         "on you?"
       ],
       "clip": "waiting",
-      "scene": "Spoken: Hi Juno, who is waiting on a reply from me this month? Staged mailbox only.",
       "subline": "Juno reads the emails and ranks who needs you."
     },
     {
