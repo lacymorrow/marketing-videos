@@ -343,7 +343,7 @@
       ],
       "clip": "subs",
       "scene": "Spoken: Hi Juno, find my subscriptions in the last 90 days and flag duplicates. Staged mailbox only; frames checked for real names, amounts and card digits. Read only, say so on screen.",
-      "subline": "Juno reads your real mail. Changes nothing."
+      "subline": "Juno reads the emails. Changes nothing."
     },
     {
       "id": "bills-due",
@@ -355,7 +355,7 @@
       ],
       "clip": "bills",
       "scene": "Spoken: Hi Juno, what bills are overdue or due this week? Staged mailbox only.",
-      "subline": "Juno reads your mail and lists what to pay or chase."
+      "subline": "Juno reads the emails and lists what to pay."
     },
     {
       "id": "who-is-waiting",
@@ -367,7 +367,7 @@
       ],
       "clip": "waiting",
       "scene": "Spoken: Hi Juno, who is waiting on a reply from me this month? Staged mailbox only.",
-      "subline": "Juno reads your inbox and ranks who needs you."
+      "subline": "Juno reads the emails and ranks who needs you."
     },
     {
       "id": "night-out",

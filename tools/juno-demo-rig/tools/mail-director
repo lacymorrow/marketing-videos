@@ -1,0 +1,13 @@
+#!/bin/bash
+# LAC-10313: the mail scenes are one fixed line each, so no model directs them: say it, wait, hold on the answer, end.
+# Usage: mail-director "spoken line"
+T=$(cd "$(dirname "$0")" && pwd)
+sleep 2
+"$T/say" "$1" || exit 1
+"$T/wait"
+. "$T/../lib.sh"
+if newlog | grep -qE "Agent run complete|Agent execution finished|Agent execution completed" && ! last_answer | grep -qE "^\((no conversation|no answer) yet\)"; then
+  sleep 6; "$T/end" "answer on screen"
+else
+  "$T/end" "aborted: Juno gave no answer"
+fi

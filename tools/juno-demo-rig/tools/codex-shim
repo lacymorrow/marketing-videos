@@ -1,0 +1,40 @@
+#!/bin/bash
+# juno-demo-rig-codex-shim (LAC-10313). rails.sh puts this at ~/.local/bin/codex, which Juno looks in first, for the
+# length of one mail take. It takes away the ChatGPT account's connectors (graphite's has Gmail), web search and
+# browser control, runs Codex where the only user folders it can read are its own and the staged one, and keeps a
+# copy of everything Codex reports so check-mail-take.py can audit the take.
+REAL=/usr/local/bin/codex
+LOCK=(-c features.apps=false -c features.plugins=false -c features.browser_use=false -c features.computer_use=false
+  -c features.in_app_browser=false -c 'web_search="disabled"'
+  -c mcp_servers.juno.enabled=false) # Juno's screen-control tool: reading mail never needs it, and the model tried it instead of the files
+# Order matters: Codex drops every -c that comes before a subcommand once -c flags follow it, and Juno always passes
+# some. So LOCK goes after "$@"; in front, it silently did nothing (the Gmail connector was on).
+WIRE="$HOME/.cache/juno-demo-rig/run/codex-wire.jsonl"
+STAGE="$HOME/Desktop/@"
+# Codex's own read-only sandbox still reads the whole disk, and an audit only finds out afterwards (a take on
+# 2026-12-14 sent the real Desktop's file names to the model). So the OS refuses the read instead.
+PROFILE="(version 1)
+(allow default)
+(deny file-write*)
+(allow file-write* (subpath \"$HOME/.codex\") (subpath \"/private/tmp\") (subpath \"/private/var/folders\") (regex #\"^/dev/\"))
+(deny file-read-data (subpath \"$HOME\") (subpath \"/Volumes\") (subpath \"/Users/Shared\"))
+(allow file-read-data (subpath \"$HOME/.codex\") (subpath \"$STAGE\") (literal \"$HOME/.zprofile\"))
+(deny mach-lookup (global-name \"com.apple.metadata.mds\"))
+(deny appleevent-send)"
+# The model likes to list the Desktop to find the folder, gets refused (on purpose) and gives up. Tell it the path.
+HINT='Recording setup: the Desktop folder itself cannot be listed, but the mail folder ~/Desktop/@/Mail can be read. Open that path directly with shell commands. There is no screen control tool in this session.'
+boxed(){ /usr/bin/sandbox-exec -p "$PROFILE" "$@"; }
+case "$1" in
+  app-server)
+    # fail closed: never start Codex unless the staged folder opens and the folders around it do not
+    boxed /bin/ls "$STAGE/Mail" >/dev/null 2>&1 || { echo "rig shim: cannot read the staged mail inside the sandbox" >&2; exit 1; }
+    for d in "$HOME/Desktop" "$HOME/Documents" "$HOME"; do
+      boxed /bin/ls "$d" >/dev/null 2>&1 && { echo "rig shim: sandbox does not block $d" >&2; exit 1; }
+    done
+    echo '{"method":"rig/sandboxed"}' >> "$WIRE"
+    # macOS cannot nest sandboxes, so Codex's own is switched off; the one around it is stricter
+    /usr/bin/sed -l -e 's/"sandbox":"read-only"/"sandbox":"danger-full-access"/' -e "s|\"developerInstructions\":\"|&$HINT |" | boxed "$REAL" "$@" "${LOCK[@]}" | tee -a "$WIRE"
+    exit "${PIPESTATUS[1]}" ;;
+  exec) echo "rig shim: one-shot codex exec is not used during a mail take" >&2; exit 1 ;;
+  *) exec "$REAL" "$@" ;;
+esac
