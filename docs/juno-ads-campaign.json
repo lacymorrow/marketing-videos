@@ -19,6 +19,17 @@
       "portraitHeight": 608,
       "_cut": "Juno's reply pane is on screen 22.5 s to 48 s and after 58.5 s (it shows its own name as Joono and the rig's scratch folder). Those spans are cut, and the result shot is framed to leave the corner pane out (LAC-9066). Re-check both if the take changes."
     },
+    "subs": {
+      "file": "juno-ads/clip-subs.mp4",
+      "source": "public/takes/juno-voice-subs-20261215-0008.mov (graphite, staged mailbox, LAC-10313), 0 s to 188.8 s, cropped 3520x1980 at (32,130)",
+      "spoken": "Hi Juno, read the emails in the mail folder and find my subscriptions in the last 90 days and flag duplicates.",
+      "spokenAt": 0.5,
+      "resultAt": 168,
+      "segments": [[0, 4, 1], [4, 164, 10], [164, 188.8, 1]],
+      "poster": "juno-ads/clip-subs-f0.png",
+      "camera": [[0, 0.5, 0.5, 2.2], [164, 0.5, 0.32, 1.9]],
+      "_cut": "The take has no audio, so the spoken line is a caption. The wait is cut 10x. The answer pane lists 4 duplicate pairs and the other subscriptions from the staged mailbox: every name and amount is invented. Re-check frames if the take changes."
+    },
     "folder": {
       "file": "juno-ads/clip-folder.mp4",
       "source": "public/takes/graphite/voice-folder2/juno-voice-folder-20261029-0755.mov, 47 s to 72 s, cropped 3520x1980 at (32,260)",
@@ -335,7 +346,7 @@
     },
     {
       "id": "subscriptions",
-      "status": "planned",
+      "status": "ready",
       "mirrors": "Meta Muse: keeps track of subscriptions and finds savings with your OK. / Muse creator: saved $2,500.",
       "headline": [
         "Every recurring charge.",
