@@ -207,6 +207,17 @@
           1.6
         ]
       ]
+    },
+    "bills": {
+      "file": "juno-ads/clip-bills.mp4",
+      "source": "public/takes/graphite/bills/juno-voice-bills-20261215-0034.mov (graphite, staged mailbox, LAC-10313), 0 s to 104 s, cropped 3520x1980 at (32,130)",
+      "spoken": "Hi Juno, what bills are overdue or due this week?",
+      "spokenAt": 0.5,
+      "resultAt": 93,
+      "segments": [[0, 4, 1], [4, 90, 10], [90, 104, 1]],
+      "poster": "juno-ads/clip-bills-f0.png",
+      "camera": [[0, 0.5, 0.5, 2.2], [91, 0.5, 0.4, 2.3]],
+      "_cut": "The take has no audio, so the spoken line is a caption. The wait is cut 10x. The answer pane lists 2 overdue and 2 due this week from the staged mailbox: every name, amount and date is invented. Re-check frames if the take changes."
     }
   },
   "ads": [
@@ -347,7 +358,7 @@
     },
     {
       "id": "bills-due",
-      "status": "planned",
+      "status": "ready",
       "mirrors": "Grok Bot (UI Adrian): studio admin that ate my mornings. / dots creator ops.",
       "headline": [
         "What do I owe,",
