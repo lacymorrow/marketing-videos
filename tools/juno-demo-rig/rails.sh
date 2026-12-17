@@ -63,9 +63,9 @@ run_scene(){ local NAME=$1 BRIEF=$2; case "$NAME" in voice-road-trip) local REC_
 
 This is a $kind scene. $BRIEF"
   # job control off for this launch: as a separate process group inside Terminal the director gets SIGTTOU on its first tty ioctl and sits stopped forever
-  set +m; ( cd $CACHE/shots && env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT claude -p "$prompt" --model $MODEL --max-turns 40 \
+  set +m; if mail_scene "$NAME"; then bash "$DIR/tools/mail-director" "$BRIEF" > $RUN/director.out 2>&1 & else ( cd $CACHE/shots && env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT claude -p "$prompt" --model $MODEL --max-turns 40 \
       --allowedTools "Bash($DIR/tools/cua:*)" "Bash($DIR/tools/say:*)" "Bash($DIR/tools/wait:*)" "Bash($DIR/tools/end:*)" "Read" \
-      --disallowedTools "Edit" "Write" "WebFetch" "WebSearch" "Agent" < /dev/null > $RUN/director.out 2>&1 ) & local CL=$!; set -m 2>/dev/null
+      --disallowedTools "Edit" "Write" "WebFetch" "WebSearch" "Agent" < /dev/null > $RUN/director.out 2>&1 ) & fi; local CL=$!; set -m 2>/dev/null
   local t0=$(date +%s); while kill -0 $CL 2>/dev/null; do [ -f $RUN/abort ] && { kill $CL 2>/dev/null; break; }; [ $(( $(date +%s) - t0 )) -gt ${DIR_T:-420} ] && { log "director ran past ${DIR_T:-420}s; stopping it"; pkill -9 -P $CL 2>/dev/null; kill -9 $CL 2>/dev/null; break; }; sleep 2; done; wait $CL 2>/dev/null
   log "director: $(tail -c 400 $RUN/director.out | tr '\n' ' ')"
   local bad=$(screen_check); sleep 1.5
@@ -78,7 +78,7 @@ This is a $kind scene. $BRIEF"
   if mail_scene "$NAME"; then
     local opened=$(apps | grep -xE "Mail|Calendar|Safari|Google Chrome|Firefox|Arc|Brave Browser|Microsoft Edge" | grep -vxF -f $RUN/pre_apps | tr '\n' ' ')
     cp $RUN/codex-wire.jsonl "$ST/codex-wire.jsonl" 2>/dev/null; cp $CACHE/mail-truth.txt "$ST/ground-truth.txt"; last_answer > "$ST/answer.txt"
-    python3 "$DIR/check-mail-take.py" "$ST/codex-wire.jsonl" "$HOME/Desktop/@/Mail" > "$ST/audit.txt" 2>&1 && [ -z "$opened" ] || { log "REJECTED: read outside the staged folder or opened ${opened:-nothing}; $(grep '^REJECT' "$ST/audit.txt" | head -3 | tr '\n' ' '); take trashed"; trash "$TAKE" 2>/dev/null; return 1; }
+    python3 "$DIR/check-mail-take.py" "$ST/codex-wire.jsonl" "$HOME/Desktop/@" > "$ST/audit.txt" 2>&1 && [ -z "$opened" ] || { log "REJECTED: read outside the staged folder or opened ${opened:-nothing}; $(grep '^REJECT' "$ST/audit.txt" | head -3 | tr '\n' ' '); take trashed"; trash "$TAKE" 2>/dev/null; return 1; }
   fi
   [ -f $RUN/ended ] || { log "REJECTED: director never ended the scene; take trashed"; trash "$TAKE" 2>/dev/null; return 1; }
   tail -n +$((L0+1)) $LOG | grep -qE "said:|cua: type-text" || { log "REJECTED: nothing was ever sent to Juno; take trashed"; trash "$TAKE" 2>/dev/null; return 1; }

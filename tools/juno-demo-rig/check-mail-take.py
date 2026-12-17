@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""LAC-10313: pass a mail take only if Codex read the staged folder and nothing else.
+"""LAC-10313: pass a mail take only if Codex ran sandboxed to the staged folder and used nothing but file reads.
 
 Reads the app-server frames the codex shim kept. Fails closed: anything it does not recognise rejects the take,
 and so does a log showing no read of the folder at all (the shim did not take, or Juno answered from memory).
 
-Usage: check-mail-take.py <codex-wire.jsonl> <mail-dir>    exit 0 = clean. Prints every command, then the reasons.
+Usage: check-mail-take.py <codex-wire.jsonl> <staged-folder>    exit 0 = clean. Prints every command, then the reasons.
 """
 
 import json
@@ -38,6 +38,8 @@ def looks_like_path(token, cwd):
 
 def check_command(command, cwd, root):
     """Returns (problems, touched_the_folder)."""
+    # $HOME is the one variable with a known value; without this, "$HOME/Desktop/@/Mail" counts as never reading the folder
+    command = re.sub(r"\$\{HOME\}|\$HOME(?![A-Za-z0-9_])", lambda _: os.path.expanduser("~"), command)
     parts = shlex.split(command)
     script = parts[2] if len(parts) == 3 and parts[1] in ("-c", "-lc") else command
     problems, touched = [], False
@@ -83,12 +85,16 @@ def check_command(command, cwd, root):
 
 
 def audit(lines, root):
-    commands, problems, touched = [], [], False
+    """The shim's OS sandbox is what stops reads outside the folder. This confirms it was on, and still rejects
+    any program or tool a mail take has no business with."""
+    commands, problems, notes, touched, sandboxed = [], [], [], False, False
     for line in lines:
         try:
             frame = json.loads(line)
         except ValueError:
             continue
+        if frame.get("method") == "rig/sandboxed":
+            sandboxed = True
         if frame.get("method") not in ("item/started", "item/completed"):
             continue
         item = (frame.get("params") or {}).get("item") or {}
@@ -104,13 +110,16 @@ def audit(lines, root):
                 found, hit = check_command(command, item.get("cwd") or os.path.expanduser("~"), root)
             except ValueError as error:
                 found, hit = [f"command the audit cannot parse ({error})"], False
-            problems += [f"{p}: {command[:160]}" for p in found]
+            for p in found:  # a path outside was refused by the OS; a banned program still fails the take
+                (problems if p.startswith(("runs ", "command the audit")) else notes).append(f"{p}: {command[:160]}")
             touched = touched or hit
         else:
             problems.append(f"used {kind} {item.get('server', '')} {item.get('tool', '')}".strip())
     if not touched:
         problems.append("no command read the staged folder")
-    return commands, sorted(set(problems))
+    if not sandboxed:
+        problems.append("Codex did not run inside the rig sandbox")
+    return commands, sorted(set(problems)), sorted(set(notes))
 
 
 if __name__ == "__main__":
@@ -118,11 +127,13 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     try:
         with open(sys.argv[1], errors="replace") as f:
-            commands, problems = audit(f, os.path.expanduser(sys.argv[2]))
+            commands, problems, notes = audit(f, os.path.expanduser(sys.argv[2]))
     except OSError as error:
-        commands, problems = [], [f"no Codex log: {error}"]
+        commands, problems, notes = [], [f"no Codex log: {error}"], []
     for c in commands:
         print("command:", c)
+    for n in notes:
+        print("note (the sandbox covers this):", n)
     for p in problems:
         print("REJECT:", p)
     sys.exit(1 if problems else 0)

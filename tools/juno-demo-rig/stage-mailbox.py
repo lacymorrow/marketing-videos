@@ -25,6 +25,14 @@ MONTHLY = [
     ("Paperboy Digital", 8.00, 21), ("SketchPad Pro", 12.00, 17), ("CodeNest", 20.00, 14),
     ("Mapbird Plus", 4.99, 24), ("Photorama", 2.99, 29),
 ]
+# What each receipt says the money buys. Without this line nothing in the mailbox says two services overlap.
+SERVICE = {
+    "Streamly": "video streaming", "Tunebox": "music streaming", "Tunebox Family": "music streaming",
+    "PageTurn Audio": "audiobooks", "CloudVault": "cloud storage", "DriveSafe Backup": "cloud storage",
+    "Gymwell": "gym membership", "FitPass": "gym membership", "NewsDaily": "digital newspaper",
+    "Paperboy Digital": "digital newspaper", "SketchPad Pro": "design software", "CodeNest": "code hosting",
+    "Mapbird Plus": "offline maps", "Photorama": "photo editing", "Sleepwell Premium": "sleep tracking",
+}
 ANNUAL = ("Sleepwell Premium", 69.99, 44)
 DUPLICATES = [
     ("Tunebox", "Tunebox Family", "music"), ("CloudVault", "DriveSafe Backup", "cloud storage"),
@@ -119,7 +127,7 @@ def build(today):
             at(days_ago, len(emails) % 50), f"{name} Billing <billing@{slug}.example.com>", me,
             f"Your {name} receipt: {money(amount)}",
             f"Hi Sam,\n\nThanks for being a {name} member. We charged {money(amount)} to your card on file.\n"
-            f"Plan: {name} ({cadence})\nNothing is due. This is a receipt.",
+            f"Plan: {name}, {SERVICE[name]} ({cadence})\nNothing is due. This is a receipt.",
         ))
 
     for name, amount, newest in MONTHLY:
