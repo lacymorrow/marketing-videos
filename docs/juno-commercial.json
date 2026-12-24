@@ -1,5 +1,5 @@
 {
- "_note": "Second cut, from real takes of Juno 0.8.355 filmed 2026-12-24 with tools/juno-demo-rig/shot.sh. Masks hide the zip code and store name Target shows. `ask` is a shortened caption; `asked_in_full` is what was typed.",
+ "_note": "Third cut, from real takes of Juno 0.8.355 filmed 2026-12-24 with tools/juno-demo-rig/shot.sh. No Calculator, ever (see Lacy 12-24): every job must be something a direct answer, Spotlight or the app itself could not do faster. Masks hide location text the sites show. `ask` is a shortened caption; `asked_in_full` is what was typed.",
  "music": "juno-commercial/music.m4a",
  "hookFrame": "juno-commercial/hook.jpg",
  "icon": "juno-ads/juno-icon.png",
@@ -12,6 +12,76 @@
  ],
  "cta": "Free download \u00b7 junebug.ai",
  "jobs": [
+  {
+   "id": "flights",
+   "file": "juno-commercial/flights.mov",
+   "aspect": 1.6,
+   "name": "Find the flight",
+   "ask": "Find the cheapest nonstop from San Francisco to Tokyo, March 3 to 10.",
+   "asked_in_full": "In the Google Flights tab open in Chrome, find the cheapest nonstop flight from San Francisco to Tokyo, leaving March 3 and returning March 10.",
+   "bars": 6,
+   "segments": [
+    [
+     2,
+     12,
+     5,
+     [
+      [
+       0.232,
+       0.608,
+       0.105,
+       0.045,
+       "#ffffff"
+      ]
+     ]
+    ],
+    [
+     30,
+     62,
+     8
+    ],
+    [
+     62,
+     72,
+     4
+    ],
+    [
+     80,
+     90,
+     2.857
+    ]
+   ],
+   "camera": [
+    [
+     2,
+     0.5,
+     0.5,
+     2.0,
+     0
+    ],
+    [
+     30,
+     0.47,
+     0.62,
+     1.9,
+     0
+    ],
+    [
+     62,
+     0.5,
+     0.55,
+     1.45,
+     0
+    ],
+    [
+     80,
+     0.5,
+     0.66,
+     1.9,
+     0.8
+    ]
+   ]
+  },
   {
    "id": "shop",
    "file": "juno-commercial/shop.mov",
@@ -131,72 +201,6 @@
      0.6,
      0.6,
      1.9,
-     0
-    ]
-   ]
-  },
-  {
-   "id": "queue",
-   "file": "juno-commercial/multi.mov",
-   "aspect": 1.6,
-   "name": "Then the next thing",
-   "ask": "Add these up in Calculator. Then open Chess and make the first move.",
-   "asked_in_full": "Open Calculator and add up 18, 47, 96, 12 and 250 by clicking its buttons. / Open Chess and move the white king pawn forward two squares.",
-   "bars": 6,
-   "segments": [
-    [
-     1,
-     7,
-     3
-    ],
-    [
-     12,
-     26,
-     4
-    ],
-    [
-     26,
-     30,
-     2
-    ],
-    [
-     46,
-     66,
-     6.667
-    ],
-    [
-     68,
-     72,
-     2.667
-    ]
-   ],
-   "camera": [
-    [
-     1,
-     0.5,
-     0.5,
-     2.0,
-     0
-    ],
-    [
-     12,
-     0.42,
-     0.6,
-     1.45,
-     0
-    ],
-    [
-     46,
-     0.36,
-     0.68,
-     1.45,
-     0
-    ],
-    [
-     68,
-     0.36,
-     0.68,
-     1.45,
      0
     ]
    ]
