@@ -49,7 +49,8 @@ export const BAR = 60; // frames in a bar at 120 BPM
 const HOOK_BARS = 1;
 const CARD_BARS = 3;
 
-type Segment = [number, number, number]; // [fromSec, toSec, playbackRate] in the source clip
+type Mask = [number, number, number, number, string]; // [x, y, w, h, colour] as fractions of the source frame; hides private text (a zip code) under a flat patch
+type Segment = [number, number, number, Mask[]?]; // [fromSec, toSec, playbackRate, masks] in the source clip
 type Camera = [number, number, number, number, number?]; // [clipSec, cx, cy, zoom, moveSec (0 = cut)]
 type Job = {
 	id: string;
@@ -59,6 +60,7 @@ type Job = {
 	bars: number;
 	segments: Segment[];
 	camera: Camera[];
+	aspect?: number; // source width / height, for placing masks under object-fit: cover (default 16:9)
 };
 const jobs = film.jobs as Job[];
 
@@ -95,8 +97,11 @@ const Footage: React.FC<{ job: Job; frames: number }> = ({ job, frames }) => {
 		const from = at;
 		at += len;
 		const last = i === job.segments.length - 1;
-		return { a, r, from, len: last ? Math.max(len, frames - from) : len, last, b };
+		return { a, r, from, len: last ? Math.max(len, frames - from) : len, last, b, masks: job.segments[i][3] ?? [] };
 	});
+	// object-fit: cover trims a taller source top and bottom; masks are given in source fractions
+	const keep = Math.min(1, (job.aspect ?? 16 / 9) / (16 / 9));
+	const oy = (y: number) => (y - (1 - keep) / 2) / keep;
 	return (
 		<AbsoluteFill style={{ background: ink.bg, overflow: "hidden" }}>
 			<AbsoluteFill
@@ -115,6 +120,9 @@ const Footage: React.FC<{ job: Job; frames: number }> = ({ job, frames }) => {
 							muted
 							style={{ width: "100%", height: "100%", objectFit: "cover" }}
 						/>
+						{p.masks.map(([x, y, w, h, c], k) => (
+							<div key={k} style={{ position: "absolute", left: `${x * 100}%`, top: `${oy(y) * 100}%`, width: `${w * 100}%`, height: `${(h / keep) * 100}%`, background: c }} />
+						))}
 					</Sequence>
 				))}
 			</AbsoluteFill>
