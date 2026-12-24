@@ -244,7 +244,7 @@ export const JunoCommercial: React.FC = () => {
 							transform: `scale(${interpolate(frame, [0, BAR], [1.04, 1.1])})`,
 						}}
 					/>
-					<AbsoluteFill style={{ background: "rgba(8,8,10,0.5)" }} />
+					<AbsoluteFill style={{ background: "rgba(8,8,10,0.72)" }} />
 					<AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
 						<Words lines={film.hook} size={118 * u} start={3} exitAt={HOOK_BARS * BAR - 8} />
 					</AbsoluteFill>
